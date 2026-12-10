@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Asistencia Remota — Demo Educativa</title>
-<meta name="claude:search" content="Demo educativa de un sistema de asistencia remota a dispositivos móviles: genera un enlace de sesión, muestra una pantalla de autorización explícita con permisos detallados, un aviso permanente de sesión activa con botón para finalizar, y un panel administrativo con historial de sesiones (fecha, duración, estado). Pensado como proyecto de clase sobre consentimiento y seguridad, no realiza control remoto real.">
 <style>
 :root{
   --bg:#f3f5f6; --surface:#ffffff; --surface-2:#eef1f3; --border:#d7dde1;
@@ -22,94 +21,45 @@
     --ok-bg:#122a24;
   }
 }
-:root[data-theme="dark"]{
-  --bg:#0b1316; --surface:#121d21; --surface-2:#182529; --border:#243439;
-  --ink:#e7edef; --ink-dim:#9db0b6; --accent:#35b69b; --accent-ink:#06211c;
-  --warn:#e3a85a; --warn-bg:#2a2112; --danger:#e58a8a; --danger-bg:#2a1414;
-  --ok-bg:#122a24;
-}
 *{box-sizing:border-box;}
-html{scroll-padding-top:env(safe-area-inset-top,0px);}
-body{
-  margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-  min-height:100%;
-}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); min-height:100%;}
 .wrap{max-width:720px; margin:0 auto; padding:28px 20px 60px;}
-.topbar{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:14px 20px; border-bottom:1px solid var(--border); background:var(--surface);
-}
-.topbar .brand{font-weight:700; font-size:15px; letter-spacing:.2px;}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--border); background:var(--surface);}
+.topbar .brand{font-weight:700; font-size:15px;}
 .topbar .brand span{color:var(--accent);}
 .nav{display:flex; gap:4px;}
-.nav button{
-  background:none; border:1px solid transparent; color:var(--ink-dim); font-size:13px;
-  padding:8px 12px; border-radius:7px; cursor:pointer; font-family:var(--sans);
-}
+.nav button{background:none; border:1px solid transparent; color:var(--ink-dim); font-size:13px; padding:8px 12px; border-radius:7px; cursor:pointer; font-family:var(--sans);}
 .nav button.active{background:var(--surface-2); color:var(--ink); border-color:var(--border);}
 h1{font-size:22px; margin:0 0 6px; line-height:1.3;}
 h2{font-size:17px; margin:0 0 4px;}
 .lede{color:var(--ink-dim); font-size:14.5px; line-height:1.55; margin:0 0 22px;}
-.card{
-  background:var(--surface); border:1px solid var(--border); border-radius:12px;
-  padding:20px; margin-bottom:16px;
-}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px;}
 .field label{display:block; font-size:13px; color:var(--ink-dim); margin-bottom:6px;}
-.field input{
-  width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border);
-  background:var(--surface-2); color:var(--ink); font-size:14px; font-family:var(--sans);
-}
-.btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  border:none; border-radius:8px; padding:11px 18px; font-size:14px; font-weight:600;
-  cursor:pointer; font-family:var(--sans);
-}
+.field input{width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink); font-size:14px; font-family:var(--sans);}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:8px; padding:11px 18px; font-size:14px; font-weight:600; cursor:pointer; font-family:var(--sans);}
 .btn-primary{background:var(--accent); color:var(--accent-ink);}
 .btn-ghost{background:var(--surface-2); color:var(--ink); border:1px solid var(--border);}
 .btn-danger{background:var(--danger-bg); color:var(--danger);}
-.btn:disabled{opacity:.5; cursor:not-allowed;}
 .row{display:flex; gap:10px; flex-wrap:wrap;}
-.link-box{
-  display:flex; gap:8px; align-items:center; background:var(--surface-2);
-  border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-top:12px;
-  font-family:var(--mono); font-size:12.5px; overflow-x:auto; white-space:nowrap;
-}
+.link-box{display:flex; gap:8px; align-items:center; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-top:12px; font-family:var(--mono); font-size:12.5px; overflow-x:auto; white-space:nowrap;}
 .link-box code{color:var(--accent); flex:1;}
 .permlist{list-style:none; margin:14px 0; padding:0;}
-.permlist li{
-  display:flex; gap:10px; padding:11px 0; border-bottom:1px solid var(--border); font-size:14px;
-}
+.permlist li{display:flex; gap:10px; padding:11px 0; border-bottom:1px solid var(--border); font-size:14px;}
 .permlist li:last-child{border-bottom:none;}
 .permlist .dot{color:var(--accent); flex-shrink:0;}
-.notice{
-  border-radius:9px; padding:12px 14px; font-size:13.5px; line-height:1.5; margin-bottom:16px;
-}
+.notice{border-radius:9px; padding:12px 14px; font-size:13.5px; line-height:1.5; margin-bottom:16px;}
 .notice.warn{background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn);}
 .notice.ok{background:var(--ok-bg); color:var(--accent); border:1px solid var(--accent);}
-.banner{
-  position:sticky; top:env(safe-area-inset-top,0px); z-index:5;
-  background:var(--danger); color:#fff; padding:10px 20px; font-size:13.5px;
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-}
-.banner .pulse{
-  width:8px; height:8px; border-radius:50%; background:#fff; flex-shrink:0;
-  animation:pulse 1.4s infinite;
-}
+.banner{position:sticky; top:0; z-index:5; background:var(--danger); color:#fff; padding:10px 20px; font-size:13.5px; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.banner .pulse{width:8px; height:8px; border-radius:50%; background:#fff; animation:pulse 1.4s infinite;}
 @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
-@media (prefers-reduced-motion: reduce){.banner .pulse{animation:none;}}
-.banner button{
-  background:rgba(255,255,255,.18); color:#fff; border:none; border-radius:7px;
-  padding:7px 12px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap;
-}
+.banner button{background:rgba(255,255,255,.18); color:#fff; border:none; border-radius:7px; padding:7px 12px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap;}
 table{width:100%; border-collapse:collapse; font-size:13px;}
 th,td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--border);}
 th{color:var(--ink-dim); font-weight:600; font-size:11.5px;}
-.status-pill{
-  display:inline-block; padding:3px 9px; border-radius:99px; font-size:11.5px; font-weight:600;
-}
+.status-pill{display:inline-block; padding:3px 9px; border-radius:99px; font-size:11.5px; font-weight:600;}
 .status-activa{background:var(--ok-bg); color:var(--accent);}
-.status-finalizada{background:var(--surface-2); color:var(--ink-dim);}
+.status-finalizada,.status-pendiente{background:var(--surface-2); color:var(--ink-dim);}
 .status-rechazada{background:var(--danger-bg); color:var(--danger);}
 .empty{color:var(--ink-dim); font-size:13.5px; padding:30px 0; text-align:center;}
 .tablewrap{overflow-x:auto;}
@@ -133,95 +83,36 @@ footer{color:var(--ink-dim); font-size:12px; margin-top:30px; line-height:1.6;}
   </div>
 </div>
 
-<div class="wrap" id="app"></div>
+<div class="wrap" id="app">Cargando…</div>
 
+<!-- SDK de Firebase (gratis, modo compat para usarlo con JS simple sin bundler) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const STORE_KEY = 'rm_sessions_v1';
-function go(view){ location.hash = view; }
+/* =======================================================================
+   1) PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE
+   (Firebase console → ⚙ Configuración del proyecto → Tus apps → SDK)
+   ======================================================================= */
+const firebaseConfig = {
+  apiKey: "PON_TU_API_KEY_AQUI",
+  authDomain: "tu-proyecto.firebaseapp.com",
+  projectId: "tu-proyecto",
+  storageBucket: "tu-proyecto.appspot.com",
+  messagingSenderId: "000000000000",
+  appId: "1:000000000000:web:xxxxxxxxxxxxxxxxxx"
+};
+firebase.initializeApp(firebaseConfig);
+const dbFs = firebase.firestore();
+const sessionsCol = () => dbFs.collection('sessions');
+const callDoc = (id) => dbFs.collection('calls').doc(id);
 
-// --- Canal en vivo (WebRTC + capacidad "room") ---
-let roomBase = null;
-let activeShare = null;   // {stream, pc, room} en el dispositivo que comparte
-let adminWatch = null;    // {pc, room} en el panel que observa
 const ICE = {iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+let sessionsCache = [];
+let activeShare = null;   // {stream, pc} en el dispositivo que comparte
+let adminWatch = null;    // {pc} en el panel que observa
+let mySessionId = sessionStorage.getItem('my_session_id') || null;
 
-async function getRoomBase(){
-  if(roomBase) return roomBase;
-  try{ roomBase = await claude.use('room'); }catch(e){ roomBase = null; }
-  return roomBase;
-}
-async function getSessionRoom(sessionId){
-  const base = await getRoomBase();
-  if(!base) return null;
-  try{ return await base.join('sesion-'+sessionId); }catch(e){ return null; }
-}
-
-async function startSharing(sessionId){
-  try{
-    const stream = await navigator.mediaDevices.getDisplayMedia({video:true});
-    const room = await getSessionRoom(sessionId);
-    if(!room){ stream.getTracks().forEach(t=>t.stop()); return; }
-    const pc = new RTCPeerConnection(ICE);
-    stream.getTracks().forEach(t=>pc.addTrack(t, stream));
-    pc.onicecandidate = e=>{ if(e.candidate) room.emit('ice-from-device', e.candidate); };
-    room.on('admin-ready', async ()=>{
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      room.emit('offer', offer);
-    });
-    room.on('answer', async d=>{ try{ await pc.setRemoteDescription(d); }catch(e){} });
-    room.on('ice-from-admin', async c=>{ try{ await pc.addIceCandidate(c); }catch(e){} });
-    stream.getVideoTracks()[0].onended = ()=>{ room.emit('share-ended', {}); stopSharing(); };
-    activeShare = {stream, pc, room};
-  }catch(err){
-    console.warn('No se pudo iniciar el uso compartido de pantalla:', err.message);
-  }
-}
-function stopSharing(){
-  if(!activeShare) return;
-  activeShare.stream.getTracks().forEach(t=>t.stop());
-  activeShare.pc.close();
-  activeShare = null;
-}
-async function startWatching(sessionId){
-  const room = await getSessionRoom(sessionId);
-  const statusEl = document.getElementById('watchStatus');
-  if(!room){ if(statusEl) statusEl.textContent = 'No se pudo abrir el canal en vivo.'; return; }
-  const pc = new RTCPeerConnection(ICE);
-  pc.onicecandidate = e=>{ if(e.candidate) room.emit('ice-from-admin', e.candidate); };
-  pc.ontrack = e=>{
-    const v = document.getElementById('remoteVideo');
-    if(v) v.srcObject = e.streams[0];
-    if(statusEl) statusEl.textContent = 'Transmitiendo en vivo.';
-  };
-  room.on('offer', async offer=>{
-    await pc.setRemoteDescription(offer);
-    const answer = await pc.createAnswer();
-    await pc.setLocalDescription(answer);
-    room.emit('answer', answer);
-  });
-  room.on('ice-from-device', async c=>{ try{ await pc.addIceCandidate(c); }catch(e){} });
-  room.on('share-ended', ()=>{ if(statusEl) statusEl.textContent = 'El dispositivo dejó de compartir pantalla.'; });
-  adminWatch = {pc, room};
-  room.emit('admin-ready', {});
-  setTimeout(()=>{
-    if(statusEl && statusEl.textContent === 'Conectando con el dispositivo…'){
-      statusEl.textContent = 'Esperando que el dispositivo comparta pantalla (puede no estar disponible en ese navegador).';
-    }
-  }, 6000);
-}
-function stopWatching(){
-  if(adminWatch){ adminWatch.pc.close(); adminWatch = null; }
-  go('panel');
-}
-
-function loadSessions(){
-  try{ return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); }
-  catch(e){ return []; }
-}
-function saveSessions(list){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(list)); }catch(e){}
-}
+function go(view){ location.hash = view; }
 function uid(){ return Math.random().toString(36).slice(2,8); }
 function fmt(ts){
   if(!ts) return '—';
@@ -236,28 +127,29 @@ function duration(a,b){
   return Math.floor(s/60) + ' min ' + (s%60) + ' s';
 }
 
+// --- Suscripción en vivo a todas las sesiones (reemplaza localStorage) ---
+sessionsCol().onSnapshot(snap=>{
+  sessionsCache = snap.docs.map(d=>({id:d.id, ...d.data()}));
+  render();
+}, err=> console.error('Firestore (sessions):', err.message));
+
 function render(){
   const hash = location.hash.replace('#','') || 'inicio';
   document.querySelectorAll('.nav button').forEach(b=>{
-    b.classList.toggle('active', b.dataset.view === (hash.startsWith('sesion') ? '' : hash));
+    b.classList.toggle('active', b.dataset.view === (hash.startsWith('sesion')||hash.startsWith('ver-') ? '' : hash));
   });
   const app = document.getElementById('app');
-  if(hash.startsWith('sesion-')){
-    renderSesion(app, hash.slice(7));
-  } else if(hash.startsWith('ver-')){
-    renderVer(app, hash.slice(4));
-  } else if(hash === 'panel'){
-    renderPanel(app);
-  } else {
-    renderInicio(app);
-  }
+  if(hash.startsWith('sesion-')) renderSesion(app, hash.slice(7));
+  else if(hash.startsWith('ver-')) renderVer(app, hash.slice(4));
+  else if(hash === 'panel') renderPanel(app);
+  else renderInicio(app);
   renderBanner();
 }
 
 function renderInicio(app){
   app.innerHTML = `
     <h1>Generar enlace de asistencia</h1>
-    <p class="lede">Crea un enlace único de un solo uso. Al abrirlo, la persona verá exactamente qué se le pide autorizar, antes de que empiece cualquier conexión.</p>
+    <p class="lede">Crea un enlace único. Al abrirlo, la persona verá exactamente qué se le pide autorizar, antes de que empiece cualquier conexión. Funciona entre dispositivos distintos: los datos viven en Firestore, no en este navegador.</p>
     <div class="card">
       <div class="field" style="margin-bottom:16px;">
         <label for="label">Motivo de la sesión (visible para el usuario)</label>
@@ -266,22 +158,20 @@ function renderInicio(app){
       <button class="btn btn-primary" onclick="createSession()">Generar enlace</button>
       <div id="linkResult"></div>
     </div>
-    <div class="notice warn">Este es un proyecto educativo: el enlace simula el flujo, pero no otorga control real de ningún dispositivo.</div>
+    <div class="notice warn">Proyecto educativo: demuestra el consentimiento explícito y la transmisión de pantalla real tras aceptar.</div>
   `;
 }
 
-function createSession(){
+async function createSession(){
   const label = document.getElementById('label').value.trim() || 'Asistencia técnica general';
   const id = uid();
-  const sessions = loadSessions();
-  sessions.unshift({id, label, createdAt: Date.now(), acceptedAt:null, endedAt:null, status:'pendiente'});
-  saveSessions(sessions);
+  await sessionsCol().doc(id).set({label, createdAt: Date.now(), acceptedAt:null, endedAt:null, status:'pendiente'});
   const url = location.href.split('#')[0] + '#sesion-' + id;
   document.getElementById('linkResult').innerHTML = `
     <div class="link-box"><code id="genlink">${url}</code>
       <button class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="copyLink()">Copiar</button>
     </div>
-    <p class="lede" style="margin:10px 0 0;">Comparte este enlace con el propietario del dispositivo. Aparecerá en el panel como "pendiente" hasta que responda.</p>
+    <p class="lede" style="margin:10px 0 0;">Comparte este enlace. Aparecerá en el Panel como "pendiente" hasta que responda, desde cualquier dispositivo.</p>
   `;
 }
 function copyLink(){
@@ -290,8 +180,7 @@ function copyLink(){
 }
 
 function renderSesion(app, id){
-  const sessions = loadSessions();
-  const s = sessions.find(x=>x.id===id);
+  const s = sessionsCache.find(x=>x.id===id);
   if(!s){
     app.innerHTML = `<h1>Enlace no válido</h1><p class="lede">Esta sesión no existe o ya fue eliminada.</p>`;
     return;
@@ -302,7 +191,7 @@ function renderSesion(app, id){
       <p class="lede">${s.label}</p>
       <div class="card">
         <div class="notice ok">Autorizaste esta sesión el ${fmt(s.acceptedAt)}. Puedes finalizarla cuando quieras desde el aviso superior.</div>
-        <button class="btn btn-danger" onclick="endSession()">Finalizar sesión</button>
+        <button class="btn btn-danger" onclick="endSession('${s.id}')">Finalizar sesión</button>
       </div>`;
     return;
   }
@@ -335,56 +224,41 @@ function renderSesion(app, id){
 }
 
 function acceptSession(id){
-  startSharing(id); // se dispara en el mismo clic, para que el navegador permita pedir pantalla
-  const sessions = loadSessions();
-  const s = sessions.find(x=>x.id===id);
-  if(!s) return;
-  s.status = 'activa';
-  s.acceptedAt = Date.now();
-  saveSessions(sessions);
-  render();
+  startSharing(id); // en el mismo clic, para que el navegador permita pedir pantalla
+  mySessionId = id;
+  sessionStorage.setItem('my_session_id', id);
+  sessionsCol().doc(id).update({status:'activa', acceptedAt: Date.now()});
 }
 function rejectSession(id){
-  const sessions = loadSessions();
-  const s = sessions.find(x=>x.id===id);
-  if(!s) return;
-  s.status = 'rechazada';
-  s.endedAt = Date.now();
-  saveSessions(sessions);
-  render();
+  sessionsCol().doc(id).update({status:'rechazada', endedAt: Date.now()});
 }
-function endSession(){
+function endSession(id){
+  const target = id || mySessionId;
+  if(!target) return;
   stopSharing();
-  const sessions = loadSessions();
-  const s = sessions.find(x=>x.status==='activa');
-  if(!s) return;
-  s.status = 'finalizada';
-  s.endedAt = Date.now();
-  saveSessions(sessions);
-  render();
+  sessionsCol().doc(target).update({status:'finalizada', endedAt: Date.now()});
 }
 function renderBanner(){
-  const s = loadSessions().find(x=>x.status==='activa');
+  const s = mySessionId && sessionsCache.find(x=>x.id===mySessionId && x.status==='activa');
   document.getElementById('sessionBanner').style.display = s ? 'flex' : 'none';
 }
 
 function renderPanel(app){
-  const sessions = loadSessions();
-  if(sessions.length === 0){
+  if(sessionsCache.length === 0){
     app.innerHTML = `<h1>Panel administrativo</h1><p class="lede">Historial de sesiones autorizadas.</p><div class="card empty">Aún no hay sesiones. Genera un enlace desde "Generar".</div>`;
     return;
   }
-  const rows = sessions.map(s => `
+  const rows = [...sessionsCache].sort((a,b)=>b.createdAt-a.createdAt).map(s => `
     <tr>
       <td>${s.label}</td>
       <td>${fmt(s.createdAt)}</td>
       <td>${duration(s.acceptedAt, s.endedAt || (s.status==='activa'?Date.now():null))}</td>
-      <td><span class="status-pill status-${s.status==='pendiente'?'finalizada':s.status}">${s.status}</span></td>
+      <td><span class="status-pill status-${s.status}">${s.status}</span></td>
       <td>${s.status==='activa' ? `<button class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="go('ver-${s.id}')">Ver en vivo</button>` : ''}</td>
     </tr>`).join('');
   app.innerHTML = `
     <h1>Panel administrativo</h1>
-    <p class="lede">Registro de todas las sesiones generadas: motivo, fecha, duración y estado.</p>
+    <p class="lede">Registro de todas las sesiones generadas: motivo, fecha, duración y estado. Se actualiza en vivo desde cualquier dispositivo.</p>
     <div class="card tablewrap">
       <table>
         <thead><tr><th>Motivo</th><th>Creada</th><th>Duración</th><th>Estado</th><th></th></tr></thead>
@@ -395,7 +269,7 @@ function renderPanel(app){
 }
 
 function renderVer(app, id){
-  const s = loadSessions().find(x=>x.id===id);
+  const s = sessionsCache.find(x=>x.id===id);
   app.innerHTML = `
     <h1>${s ? s.label : 'Sesión'}</h1>
     <div class="watch-status"><span class="dotlive"></span><span id="watchStatus">Conectando con el dispositivo…</span></div>
@@ -410,9 +284,80 @@ function renderVer(app, id){
   startWatching(id);
 }
 
+// --- WebRTC + Firestore como señalizador (reemplaza la capacidad "room") ---
+async function startSharing(sessionId){
+  try{
+    const stream = await navigator.mediaDevices.getDisplayMedia({video:true});
+    const pc = new RTCPeerConnection(ICE);
+    stream.getTracks().forEach(t=>pc.addTrack(t, stream));
+    const doc = callDoc(sessionId);
+    const offerCandidates = doc.collection('offerCandidates');
+    pc.onicecandidate = e=>{ if(e.candidate) offerCandidates.add(e.candidate.toJSON()); };
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await doc.set({offer:{sdp:offer.sdp, type:offer.type}, answer:null});
+    const unsubDoc = doc.onSnapshot(snap=>{
+      const data = snap.data();
+      if(data?.answer && !pc.currentRemoteDescription){
+        pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(()=>{});
+      }
+    });
+    const unsubIce = doc.collection('answerCandidates').onSnapshot(snap=>{
+      snap.docChanges().forEach(c=>{
+        if(c.type==='added') pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(()=>{});
+      });
+    });
+    stream.getVideoTracks()[0].onended = ()=>{ stopSharing(); };
+    activeShare = {stream, pc, unsubs:[unsubDoc, unsubIce]};
+  }catch(err){
+    console.warn('No se pudo iniciar el uso compartido de pantalla:', err.message);
+  }
+}
+function stopSharing(){
+  if(!activeShare) return;
+  activeShare.stream.getTracks().forEach(t=>t.stop());
+  activeShare.pc.close();
+  activeShare.unsubs.forEach(u=>u && u());
+  activeShare = null;
+}
+async function startWatching(sessionId){
+  const statusEl = document.getElementById('watchStatus');
+  const pc = new RTCPeerConnection(ICE);
+  const doc = callDoc(sessionId);
+  const answerCandidates = doc.collection('answerCandidates');
+  pc.onicecandidate = e=>{ if(e.candidate) answerCandidates.add(e.candidate.toJSON()); };
+  pc.ontrack = e=>{
+    const v = document.getElementById('remoteVideo');
+    if(v) v.srcObject = e.streams[0];
+    if(statusEl) statusEl.textContent = 'Transmitiendo en vivo.';
+  };
+  const unsubOffer = doc.collection('offerCandidates').onSnapshot(snap=>{
+    snap.docChanges().forEach(c=>{
+      if(c.type==='added') pc.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(()=>{});
+    });
+  });
+  const unsubDoc = doc.onSnapshot(async snap=>{
+    const data = snap.data();
+    if(data?.offer && !pc.currentRemoteDescription){
+      await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await doc.update({answer:{type:answer.type, sdp:answer.sdp}});
+    }
+  });
+  adminWatch = {pc, unsubs:[unsubOffer, unsubDoc]};
+  setTimeout(()=>{
+    if(statusEl && statusEl.textContent === 'Conectando con el dispositivo…'){
+      statusEl.textContent = 'Esperando que el dispositivo comparta pantalla (puede no estar disponible en ese navegador).';
+    }
+  }, 6000);
+}
+function stopWatching(){
+  if(adminWatch){ adminWatch.pc.close(); adminWatch.unsubs.forEach(u=>u && u()); adminWatch = null; }
+  go('panel');
+}
+
 window.addEventListener('hashchange', render);
-render();
-setInterval(renderBanner, 3000);
 </script>
 </body>
 </html>
