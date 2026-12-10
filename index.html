@@ -113,6 +113,12 @@ let activeShare = null;   // {stream, pc} en el dispositivo que comparte
 let adminWatch = null;    // {pc} en el panel que observa
 let mySessionId = sessionStorage.getItem('my_session_id') || null;
 
+// Estado en memoria de la pantalla "Generar":
+// sobrevive a las actualizaciones de Firestore que vuelven a dibujar la vista.
+let generatedLink = null;
+let generatedLabel = '';
+
+
 function go(view){ location.hash = view; }
 function uid(){ return Math.random().toString(36).slice(2,8); }
 function fmt(ts){
@@ -142,6 +148,13 @@ sessionsCol().onSnapshot(snap=>{
 
 function render(){
   const hash = location.hash.replace('#','') || 'inicio';
+
+  // Conservar lo escrito en el campo si una actualización en vivo provoca
+  // que la vista "Generar" tenga que reconstruirse.
+  if(hash === 'inicio'){
+    const currentLabel = document.getElementById('label');
+    if(currentLabel) generatedLabel = currentLabel.value;
+  }
   document.querySelectorAll('.nav button').forEach(b=>{
     b.classList.toggle('active', b.dataset.view === (hash.startsWith('sesion')||hash.startsWith('ver-') ? '' : hash));
   });
@@ -160,6 +173,21 @@ function render(){
   renderBanner();
 }
 
+function escapeHtml(value){
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[ch]);
+}
+
+function linkResultMarkup(url){
+  return `
+    <div class="link-box"><code id="genlink">${escapeHtml(url)}</code>
+      <button class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="copyLink()">Copiar</button>
+    </div>
+    <p class="lede" style="margin:10px 0 0;">Comparte este enlace. Aparecerá en el Panel como "pendiente" hasta que la persona responda, desde cualquier dispositivo.</p>
+  `;
+}
+
 function renderInicio(app){
   app.innerHTML = `
     <h1>Generar enlace de asistencia</h1>
@@ -167,39 +195,65 @@ function renderInicio(app){
     <div class="card">
       <div class="field" style="margin-bottom:16px;">
         <label for="label">Motivo de la sesión (visible para el usuario)</label>
-        <input id="label" type="text" placeholder="Ej: Revisión de configuración de correo" />
+        <input id="label" type="text" placeholder="Ej: Revisión de configuración de correo" value="${escapeHtml(generatedLabel)}" />
       </div>
       <button class="btn btn-primary" onclick="createSession()">Generar enlace</button>
-      <div id="linkResult"></div>
+      <div id="linkResult">${generatedLink ? linkResultMarkup(generatedLink) : ''}</div>
     </div>
     <div class="notice warn">Proyecto educativo: demuestra el consentimiento explícito y la transmisión de pantalla real tras aceptar.</div>
   `;
 }
 
 async function createSession(){
-  const label = document.getElementById('label').value.trim() || 'Asistencia técnica general';
+  const input = document.getElementById('label');
+  generatedLabel = input ? input.value.trim() : '';
+  const label = generatedLabel || 'Asistencia técnica general';
   const id = uid();
   const resultBox = document.getElementById('linkResult');
-  resultBox.innerHTML = `<p class="lede" style="margin-top:12px;">Generando…</p>`;
+  if(resultBox) resultBox.innerHTML = `<p class="lede" style="margin-top:12px;">Generando…</p>`;
+
   try{
-    await sessionsCol().doc(id).set({label, createdAt: Date.now(), acceptedAt:null, endedAt:null, status:'pendiente'});
-    const url = location.href.split('#')[0] + '#sesion-' + id;
-    resultBox.innerHTML = `
-      <div class="link-box"><code id="genlink">${url}</code>
-        <button class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="copyLink()">Copiar</button>
-      </div>
-      <p class="lede" style="margin:10px 0 0;">Comparte este enlace. Aparecerá en el Panel como "pendiente" hasta que responda, desde cualquier dispositivo.</p>
-    `;
+    await sessionsCol().doc(id).set({
+      label,
+      createdAt: Date.now(),
+      acceptedAt: null,
+      endedAt: null,
+      status: 'pendiente'
+    });
+
+    // Guardar el enlace ANTES de volver a pintar la vista.
+    // Así no se pierde si Firestore dispara onSnapshot inmediatamente.
+    generatedLink = location.href.split('#')[0] + '#sesion-' + id;
+    renderInicio(document.getElementById('app'));
   }catch(err){
-    resultBox.innerHTML = `<div class="notice" style="background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger); margin-top:12px;">
-      No se pudo guardar en Firestore: <strong>${err.code || ''} ${err.message}</strong>.
-      Revisa que creaste "Firestore Database" (no "Realtime Database") en modo de prueba.
-    </div>`;
+    const currentBox = document.getElementById('linkResult');
+    if(currentBox){
+      currentBox.innerHTML = `<div class="notice" style="background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger); margin-top:12px;">
+        No se pudo guardar en Firestore: <strong>${escapeHtml(err.code || '')} ${escapeHtml(err.message || '')}</strong>.
+        Revisa que creaste "Firestore Database" (no "Realtime Database") y que sus reglas permitan la operación.
+      </div>`;
+    }
   }
 }
-function copyLink(){
-  const t = document.getElementById('genlink').textContent;
-  navigator.clipboard && navigator.clipboard.writeText(t).catch(()=>{});
+
+async function copyLink(){
+  const code = document.getElementById('genlink');
+  const t = generatedLink || (code ? code.textContent : '');
+  if(!t) return;
+
+  try{
+    await navigator.clipboard.writeText(t);
+  }catch(err){
+    // Alternativa para navegadores que no ofrecen Clipboard API.
+    const temp = document.createElement('textarea');
+    temp.value = t;
+    temp.style.position = 'fixed';
+    temp.style.opacity = '0';
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    temp.remove();
+  }
 }
 
 function renderSesion(app, id){
@@ -232,7 +286,7 @@ function renderSesion(app, id){
       <h2>Esto es lo que podrá hacer si aceptas</h2>
       <ul class="permlist">
         <li><span class="dot">●</span> Ver tu pantalla en tiempo real mientras la sesión esté activa.</li>
-        <li><span class="dot">●</span> Guiar o realizar acciones en tu pantalla con tu supervisión.</li>
+        <li><span class="dot">●</span> Guiarte verbalmente mientras observas tu propia pantalla. Esta demo no permite controlar el dispositivo.</li>
         <li><span class="dot">●</span> Leer el nombre y modelo de tu dispositivo y la versión del sistema.</li>
         <li><span class="dot">●</span> Nada de esto continúa después de que finalices la sesión.</li>
       </ul>
