@@ -129,10 +129,16 @@ function duration(a,b){
 }
 
 // --- Suscripción en vivo a todas las sesiones (reemplaza localStorage) ---
+let dbError = null;
 sessionsCol().onSnapshot(snap=>{
+  dbError = null;
   sessionsCache = snap.docs.map(d=>({id:d.id, ...d.data()}));
   render();
-}, err=> console.error('Firestore (sessions):', err.message));
+}, err=>{
+  dbError = (err.code || '') + ' ' + err.message;
+  console.error('Firestore (sessions):', err.message);
+  render();
+});
 
 function render(){
   const hash = location.hash.replace('#','') || 'inicio';
@@ -140,6 +146,13 @@ function render(){
     b.classList.toggle('active', b.dataset.view === (hash.startsWith('sesion')||hash.startsWith('ver-') ? '' : hash));
   });
   const app = document.getElementById('app');
+  if(dbError){
+    app.innerHTML = `<div class="notice" style="background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger);">
+      No se pudo conectar con Firestore: <strong>${dbError}</strong>.<br>
+      Revisa en Firebase: Compilación → Firestore Database (creada, no solo Realtime Database) y que las reglas permitan lectura/escritura (modo de prueba).
+    </div>`;
+    return;
+  }
   if(hash.startsWith('sesion-')) renderSesion(app, hash.slice(7));
   else if(hash.startsWith('ver-')) renderVer(app, hash.slice(4));
   else if(hash === 'panel') renderPanel(app);
@@ -166,14 +179,23 @@ function renderInicio(app){
 async function createSession(){
   const label = document.getElementById('label').value.trim() || 'Asistencia técnica general';
   const id = uid();
-  await sessionsCol().doc(id).set({label, createdAt: Date.now(), acceptedAt:null, endedAt:null, status:'pendiente'});
-  const url = location.href.split('#')[0] + '#sesion-' + id;
-  document.getElementById('linkResult').innerHTML = `
-    <div class="link-box"><code id="genlink">${url}</code>
-      <button class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="copyLink()">Copiar</button>
-    </div>
-    <p class="lede" style="margin:10px 0 0;">Comparte este enlace. Aparecerá en el Panel como "pendiente" hasta que responda, desde cualquier dispositivo.</p>
-  `;
+  const resultBox = document.getElementById('linkResult');
+  resultBox.innerHTML = `<p class="lede" style="margin-top:12px;">Generando…</p>`;
+  try{
+    await sessionsCol().doc(id).set({label, createdAt: Date.now(), acceptedAt:null, endedAt:null, status:'pendiente'});
+    const url = location.href.split('#')[0] + '#sesion-' + id;
+    resultBox.innerHTML = `
+      <div class="link-box"><code id="genlink">${url}</code>
+        <button class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="copyLink()">Copiar</button>
+      </div>
+      <p class="lede" style="margin:10px 0 0;">Comparte este enlace. Aparecerá en el Panel como "pendiente" hasta que responda, desde cualquier dispositivo.</p>
+    `;
+  }catch(err){
+    resultBox.innerHTML = `<div class="notice" style="background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger); margin-top:12px;">
+      No se pudo guardar en Firestore: <strong>${err.code || ''} ${err.message}</strong>.
+      Revisa que creaste "Firestore Database" (no "Realtime Database") en modo de prueba.
+    </div>`;
+  }
 }
 function copyLink(){
   const t = document.getElementById('genlink').textContent;
